@@ -792,16 +792,18 @@ public class FileTargetWriterAdversarialTests : IDisposable
 
     /// <summary>
     /// @adversarial @category chaos @severity high
-    /// FileName が <c>null</c> 設定された場合、ctor で LayoutRenderer が空テンプレに
+    /// FileName が <c>null</c> または空文字列の場合、ctor で LayoutRenderer が空テンプレに
     /// フォールバックし、Write 時に空パスで FileStream 生成が失敗するが
     /// 例外はリークせず Console.Error に通知されるだけであること (NLog 互換)。
     /// </summary>
-    [Fact]
-    public void Chaos_NullFileName_SilentFailure()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Chaos_NullOrEmptyFileName_SilentFailure(string? fileName)
     {
         var options = new FileTargetOptions
         {
-            FileName = null!,
+            FileName = fileName!,
             Layout = "${message}",
             ArchiveAboveSize = 0,
         };
@@ -811,28 +813,6 @@ public class FileTargetWriterAdversarialTests : IDisposable
             using var writer = new FileTargetWriter(options);
             writer.Write(MakeEvent(message: "this-should-not-throw"));
             writer.Flush();
-        });
-        Assert.Null(ex);
-    }
-
-    /// <summary>
-    /// @adversarial @category chaos @severity high
-    /// FileName が空文字列 <c>""</c> の場合もサイレント失敗で収まること。
-    /// </summary>
-    [Fact]
-    public void Chaos_EmptyFileName_SilentFailure()
-    {
-        var options = new FileTargetOptions
-        {
-            FileName = string.Empty,
-            Layout = "${message}",
-            ArchiveAboveSize = 0,
-        };
-
-        var ex = Record.Exception(() =>
-        {
-            using var writer = new FileTargetWriter(options);
-            writer.Write(MakeEvent(message: "payload"));
         });
         Assert.Null(ex);
     }

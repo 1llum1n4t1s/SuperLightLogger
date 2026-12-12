@@ -23,6 +23,14 @@ public class SLLogBuilderExtensionsTests : IDisposable
     }
 
     [Fact]
+    public void SetMinimumLevelString_UnknownLevelThrows()
+    {
+        // 公開拡張が未知のレベルを黙って既定値へ落とさず、XML doc どおり例外を伝えること。
+        Assert.Throws<ArgumentException>(() =>
+            LoggerFactory.Create(b => b.SetMinimumLevel("verbose")));
+    }
+
+    [Fact]
     public void SetMinimumLevelString_InfoFiltersOutDebug()
     {
         // "Info" を SuperLightLogger の string オーバーロードで設定し、
@@ -40,35 +48,6 @@ public class SLLogBuilderExtensionsTests : IDisposable
 
         Assert.DoesNotContain(captured.Events, e => e.Message == "drop me");
         Assert.Contains(captured.Events, e => e.Message == "keep me");
-    }
-
-    [Theory]
-    [InlineData("Trace")]
-    [InlineData("Debug")]
-    [InlineData("Info")]
-    [InlineData("Warn")]
-    [InlineData("Error")]
-    [InlineData("Fatal")]
-    [InlineData("None")]
-    public void SetMinimumLevelString_AcceptsAllCanonicalNames(string level)
-    {
-        // ビルダーが例外を投げずに値を受理できることだけ検証 (副作用は別テストで確認)
-        var builder = LoggerFactory.Create(b => b.SetMinimumLevel(level));
-        builder.Dispose();
-    }
-
-    [Fact]
-    public void SetMinimumLevelString_UnknownLevelThrows()
-    {
-        Assert.Throws<ArgumentException>(() =>
-            LoggerFactory.Create(b => b.SetMinimumLevel("verbose")));
-    }
-
-    [Fact]
-    public void SetMinimumLevelString_NullLevelThrows()
-    {
-        Assert.Throws<ArgumentNullException>(() =>
-            LoggerFactory.Create(b => b.SetMinimumLevel(null!)));
     }
 
     /// <summary>

@@ -61,7 +61,7 @@ namespace SuperLightLogger
                 return new FileTargetStatistics(
                     isAsyncMode: true,
                     discardedLogEventCount: asyncQueue.DiscardedCount,
-                    workerErrorCount: asyncQueue.WorkerErrorCount,
+                    workerErrorCount: asyncQueue.ErrorCount,
                     queueDepth: asyncQueue.QueueDepth);
             }
             return new FileTargetStatistics(

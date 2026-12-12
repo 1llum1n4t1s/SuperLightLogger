@@ -396,4 +396,13 @@ public class LayoutRendererTests
         var r = new LayoutRenderer("${threadname}", sanitizeForFilePath: true);
         Assert.Equal("worker_1", r.Render(MakeEvent(threadName: "worker/1")));
     }
+
+    [Fact]
+    public void WildcardTimeTokens_NestedInOnException_RenderedAsSentinel()
+    {
+        // 保持掃除の検索パターン用描画では、onexception 内の日時トークンも番兵になること。
+        var r = new LayoutRenderer("app_${onexception:${shortdate}}.log", sanitizeForFilePath: true, wildcardTimeTokens: true);
+        Assert.Equal("app_" + LayoutRenderer.TimeWildcardSentinel + ".log",
+            r.Render(MakeEvent(exception: new InvalidOperationException())));
+    }
 }

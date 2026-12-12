@@ -959,38 +959,7 @@ namespace SuperLightLogger
             int separatorIndex = middleStart + activeMiddleLength;
             if (fileName[separatorIndex] != '.') return false;
             string suffix = fileName.Substring(separatorIndex + 1, candidateMiddleLength - activeMiddleLength - 1);
-
-            switch (_options.ArchiveNumbering)
-            {
-                case ArchiveNumbering.Sequence:
-                case ArchiveNumbering.Rolling:
-                    return int.TryParse(suffix, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)
-                        && n >= 0 && n <= MaxReasonableSequence;
-
-                case ArchiveNumbering.Date:
-                    if (DateTime.TryParseExact(suffix, _options.ArchiveDateFormat,
-                            CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                        return true;
-                    int dateSequenceSeparator = suffix.LastIndexOf('.');
-                    return dateSequenceSeparator > 0
-                        && DateTime.TryParseExact(suffix.Substring(0, dateSequenceSeparator),
-                            _options.ArchiveDateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
-                        && int.TryParse(suffix.Substring(dateSequenceSeparator + 1),
-                            NumberStyles.Integer, CultureInfo.InvariantCulture, out int dateSequence)
-                        && dateSequence >= 0 && dateSequence <= MaxReasonableSequence;
-
-                case ArchiveNumbering.DateAndSequence:
-                    int separator = suffix.LastIndexOf('.');
-                    return separator > 0
-                        && DateTime.TryParseExact(suffix.Substring(0, separator),
-                            _options.ArchiveDateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
-                        && int.TryParse(suffix.Substring(separator + 1),
-                            NumberStyles.Integer, CultureInfo.InvariantCulture, out int sequence)
-                        && sequence >= 0 && sequence <= MaxReasonableSequence;
-
-                default:
-                    return false;
-            }
+            return IsArchiveNumberingSuffix(suffix);
         }
 
         /// <summary>
@@ -1005,8 +974,16 @@ namespace SuperLightLogger
             if (ext.Length > 0 && !fileName.EndsWith(ext, StringComparison.Ordinal)) return false;
             int midLen = fileName.Length - prefix.Length - ext.Length;
             if (midLen <= 0) return false;
-            string middle = fileName.Substring(prefix.Length, midLen);
+            return IsArchiveNumberingSuffix(fileName.Substring(prefix.Length, midLen));
+        }
 
+        /// <summary>
+        /// 具象ファイル名の直後に付く '.' 以降の部分が、現在の <see cref="ArchiveNumbering"/> で
+        /// <see cref="ResolveArchivePath"/> が生成しうる番号付け (連番 / 日付 / 日付.連番) かを判定する。
+        /// 静的 FileName と動的 FileName の両経路で同じ規則を使う。
+        /// </summary>
+        private bool IsArchiveNumberingSuffix(string middle)
+        {
             switch (_options.ArchiveNumbering)
             {
                 case ArchiveNumbering.Sequence:

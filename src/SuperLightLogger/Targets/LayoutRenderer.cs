@@ -318,7 +318,7 @@ namespace SuperLightLogger
                 case "tempdir":
                     return (_, sb) => sb.Append(Path.GetTempPath());
                 case "onexception":
-                    return BuildOnExceptionRenderer(body, sanitizeForFilePath);
+                    return BuildOnExceptionRenderer(body, sanitizeForFilePath, wildcardTimeTokens);
                 default:
                     // 未知のレンダラ → リテラル化
                     string fallback = "${" + spec + "}";
@@ -530,11 +530,12 @@ namespace SuperLightLogger
             };
         }
 
-        private static Action<LogEvent, StringBuilder> BuildOnExceptionRenderer(string? body, bool sanitizeForFilePath = false)
+        private static Action<LogEvent, StringBuilder> BuildOnExceptionRenderer(string? body, bool sanitizeForFilePath, bool wildcardTimeTokens)
         {
             if (string.IsNullOrEmpty(body)) return (_, _) => { };
             var inner = new List<Action<LogEvent, StringBuilder>>();
-            Parse(body!, inner, sanitizeForFilePath);
+            // 入れ子の日時トークンも番兵化しないと、保持掃除の検索パターンに具体的な日付が残る。
+            Parse(body!, inner, sanitizeForFilePath, wildcardTimeTokens);
             var arr = inner.ToArray();
             return (e, sb) =>
             {
