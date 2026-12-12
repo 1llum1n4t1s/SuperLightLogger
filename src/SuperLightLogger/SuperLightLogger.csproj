@@ -15,8 +15,8 @@
        そのため net11.0 系の脚だけ 11.x を参照し、netstandard2.0 脚は 10.0.x 系の最新パッチに留めて、下位 TFM 利用者へ非サポート版を持ち込まない。
        注意: Dependabot が既定値 (10.0.x) を 11.x へ上げる PR を出した場合は、この分離が崩れるので取り込まないこと。 -->
   <PropertyGroup>
-    <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
-    <MicrosoftExtensionsVersion Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">11.0.0</MicrosoftExtensionsVersion>
+    <MicrosoftExtensionsVersion>10.0.16</MicrosoftExtensionsVersion>
+    <MicrosoftExtensionsVersion Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">11.0.1</MicrosoftExtensionsVersion>
   </PropertyGroup>
 
   <!-- ネイティブAOT / トリミング対応 (netstandard2.0 はサポート対象外) -->
