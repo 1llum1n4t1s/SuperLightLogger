@@ -4,6 +4,11 @@ Git のバージョン記録・コミット差分と既存の変更履歴をも�
 
 ## 未リリース
 
+## [1.0.24] — 2026-12-12
+
+- `onexception` の中に日付トークンを入れた動的 FileName（例: `app${onexception:_${shortdate}}.log`）で、保持数（MaxArchiveFiles）による古いファイルの掃除が効かない問題を修正
+- Microsoft.Extensions 系を net11.0 向けは 11.0.1、netstandard2.0 向けは 10.0.16 へ更新
+
 ## [1.0.23] — 2026-11-18
 
 - 利用者に見える変更はありません。配信の起動を release ブランチの push から、main のコミットに付けた版タグ（v1.0.23）の push へ変更しました（ライブラリの動作に変更なし）。
